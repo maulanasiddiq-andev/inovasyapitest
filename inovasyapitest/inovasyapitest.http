@@ -1,0 +1,6 @@
+@inovasyapitest_HostAddress = http://localhost:5043
+
+GET {{inovasyapitest_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
