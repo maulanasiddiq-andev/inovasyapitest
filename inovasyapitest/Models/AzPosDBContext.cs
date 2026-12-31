@@ -15,5 +15,6 @@ namespace inovasyapitest.Models
         public DbSet<UserTokenLoginModel> UserTokenLogin { get; set; }
 
         public DbSet<TenantModel> Tenant { get; set; }
+        public DbSet<TenantConfigModel> TenantConfig { get; set; }
     }
 }

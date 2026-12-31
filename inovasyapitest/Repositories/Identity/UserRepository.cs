@@ -39,6 +39,14 @@ namespace inovasyapitest.Repositories.Identity
             return user;
         }
 
+        public async Task<UserModel?> FindByIdAsync(string id)
+        {
+            UserModel? user = await dBContext.User.AsNoTracking()
+                .SingleOrDefaultAsync(a => a.UserId.Equals(id) && a.TenantId.Equals(tenantId));
+
+            return user;
+        }
+
         public async Task<bool> LoginValidationAsync(UserLoginDto userLogin)
         {
             if (userLogin is null)
