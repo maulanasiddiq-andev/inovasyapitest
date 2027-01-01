@@ -103,7 +103,8 @@ builder.Services.AddScoped<SubscriptionFeatureService>();
 
 var app = builder.Build();
 
-var enableSwagger = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("EnableSwagger");
+// On by default; set EnableSwagger=false to hide the API docs.
+var enableSwagger = app.Configuration.GetValue("EnableSwagger", true);
 
 if (enableSwagger)
 {
@@ -119,5 +120,7 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+app.MapGet("/", () => Results.Ok(new { status = "ok" }));
 
 app.Run();
