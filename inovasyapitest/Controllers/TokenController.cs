@@ -7,6 +7,7 @@ using inovasyapitest.Models.Identity;
 using inovasyapitest.Models.Masterdata;
 using inovasyapitest.Repositories.Identity;
 using inovasyapitest.Repositories.Masterdata;
+using inovasyapitest.Services;
 using inovasyapitest.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -22,6 +23,7 @@ namespace inovasyapitest.Controllers
         private readonly UserRoleRepository userRoleRepository;
         private readonly RoleRepository roleRepository;
         private readonly UserTokenLoginRepository userTokenLoginRepository;
+        private readonly SubscriptionFeatureService subscriptionFeatureService;
         private readonly JwtSettings jwtSettings;
         private string userId, tenantId = "";
         public TokenController(
@@ -29,6 +31,7 @@ namespace inovasyapitest.Controllers
             TenantRepository tenantRepository,
             UserRoleRepository userRoleRepository,
             RoleRepository roleRepository,
+            SubscriptionFeatureService subscriptionFeatureService,
             IOptions<JwtSettings> jwtSettings,
             UserTokenLoginRepository userTokenLoginRepository
         )
@@ -39,6 +42,7 @@ namespace inovasyapitest.Controllers
             this.roleRepository = roleRepository;
             this.userTokenLoginRepository = userTokenLoginRepository;
             this.jwtSettings = jwtSettings.Value;
+            this.subscriptionFeatureService = subscriptionFeatureService;
         }
 
         [HttpPost]
@@ -135,7 +139,8 @@ namespace inovasyapitest.Controllers
 
             var userAgent = string.IsNullOrEmpty(Request.Headers["User-Agent"]) ? "" : Request.Headers["User-Agent"].ToString();
 
-            var jwtToken = AuthorizationHelper.GenerateJWTToken(jwtSettings, expiredToken, user, tenant, roles, roleModulNames);
+            var features = await subscriptionFeatureService.GetFeaturesAsync(user.TenantId, forceRefresh: true);
+            var jwtToken = AuthorizationHelper.GenerateJWTToken(jwtSettings, expiredToken, user, tenant, roles, roleModulNames, features);
 
             //Save UserTokenLogin
             var userTokenLogin = new UserTokenLoginModel

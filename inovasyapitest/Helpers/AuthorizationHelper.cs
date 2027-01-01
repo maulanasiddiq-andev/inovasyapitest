@@ -24,7 +24,7 @@ namespace inovasyapitest.Helpers
             return result;
         }
 
-        public static string GenerateJWTToken(JwtSettings jwtSettings, DateTime tokenExpiredTime, UserModel user, TenantModel tenant, List<string> roles, List<string> roleModulNames)
+        public static string GenerateJWTToken(JwtSettings jwtSettings, DateTime tokenExpiredTime, UserModel user, TenantModel tenant, List<string> roles, List<string> roleModulNames, IEnumerable<string> features)
         {
             var secureKey = Encoding.UTF8.GetBytes(jwtSettings.Key);
 
@@ -57,6 +57,8 @@ namespace inovasyapitest.Helpers
 
             tokenDescriptor.Subject.AddClaims(AuthorizationHelper.BuildUserRoleClaims(roles));
             tokenDescriptor.Subject.AddClaims(AuthorizationHelper.BuildUserRoleModulClaims(roleModulNames));
+
+            tokenDescriptor.Subject.AddClaims(features.Select(f => new Claim("features", f)));
 
             var token = jwtTokenHandler.CreateToken(tokenDescriptor);
             var jwtToken = jwtTokenHandler.WriteToken(token);
